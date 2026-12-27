@@ -2,6 +2,12 @@
 
 Application web interactive pour préparer un circuit de huit jours en Norvège : itinéraires journaliers, transports, hébergements, estimation des dépenses, checklist et album multimédia.
 
+## Essayer la démo publique
+
+**[Ouvrir Nordlys en mode démonstration](https://fantemis.github.io/nordlys-travel/)**
+
+La démo est interactive, sans compte, avec des données fictives et des modifications temporaires dans cet onglet. Elle ne contient pas le carnet personnel du propriétaire. Ne saisissez pas de données personnelles dans cette démo.
+
 ## Fonctionnalités
 
 - Tableau de bord du départ : dates, budget et avancement des réservations et préparatifs, avec accès directs.
@@ -48,7 +54,7 @@ node --test tests/smoke.test.cjs
 
 ## Données et limites
 
-L'état (objectif budgétaire et estimations modifiés, réservations, notes, liste de tâches et favoris) est enregistré dans le stockage local du navigateur (`localStorage`, comprenant la date si l’utilisateur en définit une). Il n'est ni inclus dans le dépôt, ni synchronisé avec un serveur. Lors d'un changement de navigateur ou de domaine, l'état ne suit pas automatiquement.
+L’état de la démo est enregistré dans le stockage de session de l’onglet (`sessionStorage`), et n’est ni inclus dans le dépôt ni synchronisé avec un serveur. L’espace propriétaire distinct, authentifié côté serveur, utilise un stockage local indépendant sur son propre domaine ; il ne charge aucune donnée de voyage personnelle depuis le dépôt.
 
 Le circuit, les catégories de logements et les tarifs affichés sont des exemples de démonstration fictifs. L'utilisateur peut choisir sa date de départ et exporter des rappels calendaires calculés à titre indicatif. Aucun devis ni réservation personnelle ni date de voyage réelle ne figure dans cette version publique. L'application ne réserve, n'achète ni ne vérifie de billets en temps réel ; toujours confirmer les conditions auprès des opérateurs.
 
@@ -81,3 +87,17 @@ Chaque pull request ciblant `main` et chaque push sur `main` déclenche le workf
 4. Ne jamais copier les données, réservations, identifiants ou dates de voyage d'un carnet privé vers cette démonstration publique. Il est recommandé de protéger `main` en exigeant le contrôle « Lint, unit and end-to-end » avant la fusion, et l’environnement `github-pages` pour n'autoriser que la branche `main`.
 
 Le dépôt peut fonctionner sans Pages : le pipeline de vérification reste actif lorsque `PAGES_ENABLED` n’est pas défini.
+
+## Espace propriétaire (serveur séparé)
+
+Le déploiement Vercel réservé au propriétaire utilise Auth.js, GitHub OAuth et l’identifiant numérique GitHub du compte autorisé. Aucune inscription et aucun autre compte ne sont acceptés par le serveur. Les pages, scripts et styles du carnet privé sont servis uniquement après vérification de la session ; les médias publics et sous licence restent accessibles depuis la démonstration.
+
+Les paramètres sont définis uniquement dans les variables d’environnement Production du projet Vercel :
+
+- `NORDLYS_ORIGIN` : origine HTTPS exacte et stable du projet Vercel.
+- `NORDLYS_GITHUB_ID`, `NORDLYS_GITHUB_SECRET` : identifiants d’une application OAuth GitHub dédiée, avec URL de rappel `<origine>/api/auth/callback/github`. Ne pas activer Device Flow.
+- `NORDLYS_AUTH_SECRET` : secret de session distinct (32 octets aléatoires encodés en base64url, au minimum 43 caractères).
+
+Sans configuration complète, aucune page privée et aucune connexion ne sont disponibles. La session chiffrée Auth.js est limitée à huit heures, avec cookie Secure, HttpOnly et SameSite=Lax ; la connexion utilise state et PKCE, et la déconnexion protégée par CSRF. Aucun jeton GitHub ni donnée privée réelle n’est stocké dans le dépôt. La version propriétaire comporte des valeurs illustratives initiales à personnaliser, et ses modifications restent sur son domaine dans le navigateur, sans synchronisation.
+
+Les fichiers statiques publiés sur GitHub Pages restent ceux du dossier `dist/`. Le projet Vercel doit utiliser `vercel.json` à la racine : son répertoire statique `owner-public/` ne contient aucune page du carnet.

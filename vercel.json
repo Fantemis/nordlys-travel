@@ -1,0 +1,14 @@
+{
+  "framework": null,
+  "buildCommand": "node -e \"console.log('Nordlys owner gateway')\"",
+  "outputDirectory": "owner-public",
+  "functions": {
+    "api/owner.mjs": { "includeFiles": "dist/*.{html,js,css}" }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/owner?__nordlys_route=/" },
+    { "source": "/app", "destination": "/api/owner?__nordlys_route=/app" },
+    { "source": "/app/:path*", "destination": "/api/owner?__nordlys_route=/app/:path*" },
+    { "source": "/api/auth/:path*", "destination": "/api/owner?__nordlys_route=/api/auth/:path*" }
+  ]
+}
