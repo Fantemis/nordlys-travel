@@ -4,9 +4,10 @@ Application web interactive pour préparer un circuit de huit jours en Norvège 
 
 ## Fonctionnalités
 
-- Programme jour par jour, étapes, variantes et parcours visuel.
+- Tableau de bord du départ : dates, budget et avancement des réservations et préparatifs, avec accès directs.
+- Programme jour par jour, étapes, variantes et parcours visuel ; lien entre chaque journée et son plan météo.
 - Liens vers les informations officielles des transports et hébergements.
-- Budget ajustable par voyageur, scénarios de devis et conversion NOK/EUR.
+- Objectif budgétaire ajustable par voyageur, répartition visuelle des dépenses, sous-totaux par catégorie, scénarios de devis et conversion NOK/EUR.
 - Suivi manuel des réservations et calendrier d'échéances exportable au format `.ics`.
 - Checklist, notes privées par défaut à l'impression et mise en page imprimable.
 - Galerie interactive de 25 photographies et une vidéo, ainsi que 7 liens médias complémentaires, avec filtres, favoris et provenance des médias.
@@ -47,7 +48,7 @@ node --test tests/smoke.test.cjs
 
 ## Données et limites
 
-L'état (budgets modifiés, réservations, notes, liste de tâches et favoris) est enregistré dans le stockage local du navigateur (`localStorage`, comprenant la date si l’utilisateur en définit une). Il n'est ni inclus dans le dépôt, ni synchronisé avec un serveur. Lors d'un changement de navigateur ou de domaine, l'état ne suit pas automatiquement.
+L'état (objectif budgétaire et estimations modifiés, réservations, notes, liste de tâches et favoris) est enregistré dans le stockage local du navigateur (`localStorage`, comprenant la date si l’utilisateur en définit une). Il n'est ni inclus dans le dépôt, ni synchronisé avec un serveur. Lors d'un changement de navigateur ou de domaine, l'état ne suit pas automatiquement.
 
 Le circuit, les catégories de logements et les tarifs affichés sont des exemples de démonstration fictifs. L'utilisateur peut choisir sa date de départ et exporter des rappels calendaires calculés à titre indicatif. Aucun devis ni réservation personnelle ni date de voyage réelle ne figure dans cette version publique. L'application ne réserve, n'achète ni ne vérifie de billets en temps réel ; toujours confirmer les conditions auprès des opérateurs.
 
