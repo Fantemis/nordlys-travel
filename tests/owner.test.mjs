@@ -31,7 +31,7 @@ test('owner UI and direct scripts reject unauthenticated requests; no route bypa
   const handler=createOwnerHandler({env});
   const login=await handler(request('/'));assert.equal(login.status,200);assertPrivate(login);
   assert.match(await login.text(),/Se connecter avec GitHub/);
-  for(const path of ['/app/','/app/index.html','/api/owner?__nordlys_route=/app/index.html']){
+  for(const path of ['/app','/app/','/app/index.html','/api/owner?__nordlys_route=/app/index.html']){
     const res=await handler(request(path));assert.equal(res.status,303,path);assert.equal(res.headers.get('location'),origin+'/');assertPrivate(res);
   }
   for(const path of ['/app/app.js','/app/base.css','/app/owner-session.js','/api/owner?__nordlys_route=/app/media-data.js']){
@@ -50,8 +50,8 @@ test('JWT must be signed with our secret, verified GitHub owner and fixed expiry
   assert.equal(validOwnerToken({...fakeToken,signedInAt:Date.now()-SESSION_SECONDS*1000}),false);
   const handler=createOwnerHandler({env});
   const cookie=SESSION_COOKIE+'='+await jwt(fakeToken);
-  const allowed=await handler(request('/app/',{headers:{cookie}}));assert.equal(allowed.status,200);assertPrivate(allowed);
-  const html=await allowed.text();assert.match(html,/data-mode="owner"/);assert.match(html,/Se déconnecter/);assert.match(html,/https:\/\/fantemis\.github\.io\/nordlys-travel\/photos\/fjord\.webp/);
+  const allowed=await handler(request('/app',{headers:{cookie}}));assert.equal(allowed.status,200);assertPrivate(allowed);
+  const html=await allowed.text();assert.match(html,/data-mode="owner"/);assert.match(html,/src="\/app\/app\.js"/);assert.match(html,/href="\/app\/base\.css"/);assert.match(html,/Se déconnecter/);assert.match(html,/https:\/\/fantemis\.github\.io\/nordlys-travel\/photos\/fjord\.webp/);
   assert.doesNotMatch(html,/Démonstration publique · sans compte|Mode démo :/);
   for(const path of ['/app/app.js','/api/owner?__nordlys_route=/app/media-data.js','/app/owner-session.js'])assert.equal((await handler(request(path,{headers:{cookie}}))).status,200,path);
   assert.equal((await handler(request('/app/../server/owner-auth.mjs',{headers:{cookie}}))).status,404);
@@ -79,7 +79,7 @@ class CookieJar {
 async function startOAuth(handler,jar){
   const csrf=await jar.send(handler,'/api/auth/csrf');assert.equal(csrf.status,200);
   const {csrfToken}=await csrf.json();
-  const post=await jar.send(handler,'/api/auth/signin/github',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded',origin},body:new URLSearchParams({csrfToken,callbackUrl:origin+'/app/'})});
+  const post=await jar.send(handler,'/api/auth/signin/github',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded',origin},body:new URLSearchParams({csrfToken,callbackUrl:origin+'/app'})});
   assert.equal(post.status,302);
   const location=new URL(post.headers.get('location'));
   assert.equal(location.origin,'https://github.com');
@@ -116,7 +116,7 @@ test('complete OAuth mock: correct owner accepted, session cookie flagged, CSRF 
   const mock=providerMock(),handler=createOwnerHandler({env,fetchImpl:mock.fetchImpl}),jar=new CookieJar();
   const state=await startOAuth(handler,jar);
   const callback=await jar.send(handler,'/api/auth/callback/github?code=fake-one-time-code&state='+encodeURIComponent(state));
-  assert.equal(callback.status,302);assert.equal(callback.headers.get('location'),origin+'/app/');
+  assert.equal(callback.status,302);assert.equal(callback.headers.get('location'),origin+'/app');
   const sessionCookie=callback.headers.getSetCookie().find(s=>s.startsWith(SESSION_COOKIE+'='));
   assert.ok(sessionCookie);assert.match(sessionCookie,/HttpOnly/i);assert.match(sessionCookie,/Secure/i);assert.match(sessionCookie,/SameSite=Lax/i);assert.match(sessionCookie,/Path=\//i);
   assert.doesNotMatch(sessionCookie,/not-a-real-token/);

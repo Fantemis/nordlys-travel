@@ -90,7 +90,7 @@ export function authOptions(config, fetchImpl = fetch) {
       redirect({ url }) {
         const target = new URL(url, config.origin);
         if (target.origin !== config.origin) return config.origin + '/';
-        return target.pathname === '/app' || target.pathname === '/app/' ? config.origin + '/app/' : config.origin + '/';
+        return target.pathname === '/app' || target.pathname === '/app/' ? config.origin + '/app' : config.origin + '/';
       },
     },
     // Never log provider responses, tokens, callback codes or secrets.
