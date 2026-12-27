@@ -94,3 +94,51 @@ test('checklist and notes local, notes excluded from printing unless opted in', 
   await expect(page.getByRole('checkbox').first()).toBeChecked();
   await expect(page.getByRole('textbox',{name:'Mes notes'})).toHaveValue('Note fictive de test');
 });
+
+test('cockpit reflects an editable budget target, breakdown and readiness', async ({page}) => {
+  const cockpit=page.getByRole('region',{name:'Préparer le départ'});
+  await expect(cockpit).toContainText('0 / 10');
+  await expect(cockpit).toContainText('0 / 9');
+  await cockpit.getByRole('button',{name:/Budget estimé/}).click();
+  const target=page.getByLabel('Objectif par voyageur');
+  await target.fill('1800');
+  await target.press('Tab');
+  await expect(page.locator('#total')).toContainText('272 €');
+  await page.locator('label.money').filter({hasText:'Vols vers Oslo'}).getByRole('spinbutton').fill('250');
+  await expect(page.locator('#total')).toContainText('342 €');
+  await expect(page.locator('.budget-legend')).toContainText('728 €');
+  await expect(cockpit).toContainText('342 € de marge');
+  await cockpit.getByRole('button',{name:/Préparatifs/}).click();
+  await page.getByRole('checkbox').first().check();
+  await expect(cockpit).toContainText('1 / 9');
+  await cockpit.getByRole('button',{name:/Réservations/}).click();
+  await page.locator('.booking-row').filter({hasText:'Vols vers Oslo A/R'}).getByRole('combobox').selectOption('Réservé');
+  await expect(cockpit).toContainText('1 / 10');
+  await page.reload();
+  await expect(cockpit).toContainText('342 € de marge');
+  await expect(cockpit).toContainText('1 / 9');
+  await expect(cockpit).toContainText('1 / 10');
+  await cockpit.getByRole('button',{name:/Budget estimé/}).click();
+  await expect(target).toHaveValue('1800');
+});
+
+test('date shortcut and weather alternatives keep the selected day', async ({page}) => {
+  const cockpit=page.getByRole('region',{name:'Préparer le départ'});
+  await cockpit.getByRole('button',{name:'Modifier les dates de départ'}).click();
+  const departure=page.getByLabel('Choisir une date de départ',{exact:false});
+  await expect(departure).toBeFocused();
+  await departure.fill('2030-07-12');
+  await expect(cockpit).toContainText('12 juillet 2030');
+  await tab(page,'Itinéraire').click();
+  const day=page.locator('.day-photo').filter({hasText:'Au cœur des fjords'});
+  await day.click();
+  await expect(day).toHaveAttribute('aria-pressed','true');
+  await expect(day).toBeFocused();
+  await page.getByRole('button',{name:/Voir les plans météo/}).click();
+  await expect(page.getByRole('heading',{name:'Plan B'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Le Nærøyfjord en bateau'})).toBeVisible();
+  await page.getByRole('button',{name:'Revenir au programme du J5'}).click();
+  await expect(day).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('heading',{name:'Le Nærøyfjord en bateau'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+});

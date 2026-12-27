@@ -48,3 +48,32 @@ test('every embedded media path exists, no Pexels assets redistributed',()=> {
   for(const m of bundled){assert.match(m.source,/commons\.wikimedia\.org/);assert.ok(existsSync(join(root,m.src)));if(m.poster)assert.ok(existsSync(join(root,m.poster)));}
   for(const m of linked){assert.match(m.source,/pexels\.com/);assert.equal(m.src,undefined);}
 });
+
+test('budget groups partition all expenses; an editable target persists and drives projections',()=> {
+  const {run,element,storage}=loadApp();
+  assert.equal(run('budgetGroups.reduce((n,g)=>n+groupTotal(g),0)'),run('sum()'));
+  assert.equal(run('state.target'),1500);
+  run("t=3;render();setTarget({value:'1800'})");
+  assert.equal(run('budgetDifference(sum())'),272);
+  assert.match(element('#total').innerHTML,/272 €/);
+  assert.match(element('#cockpit-cards').innerHTML,/272 € de marge/);
+  assert.match(run('priceLabel(forecastWith(0,310))'),/marge de 282 €/);
+  run("edit(0,{value:'250'})");
+  assert.equal(run('groupTotal(budgetGroups[0])'),728);
+  assert.equal(run('budgetDifference(sum())'),342);
+  assert.match(element('#budget-breakdown').innerHTML,/728 €/);
+  run("setTarget({value:'0'});setTarget({value:'NaN'})");
+  assert.equal(JSON.parse(storage.get('nordlys-demo-v1')).target,1800);
+});
+test('readiness and dates remain local and update cockpit while weather action keeps context',()=> {
+  const {run,element}=loadApp();
+  run("t=5;render();setBookingStatus(0,'Réservé');setDeparture('2030-07-12')");
+  assert.match(element('#cockpit-cards').innerHTML,/1 \/ 10/);
+  assert.match(element('#trip-date').innerHTML,/12 juillet 2030/);
+  run('state.done[0]=true;save()');
+  assert.match(element('#cockpit-cards').innerHTML,/1 \/ 9/);
+  run('exploreDay(4)');
+  assert.equal(run('t'),6);assert.equal(run('state.explore'),4);
+  assert.match(element('#view').innerHTML,/Revenir au programme du J5/);
+  run('itineraryDay(4)');assert.equal(run('t'),0);assert.equal(run('d'),4);
+});
