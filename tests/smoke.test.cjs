@@ -9,9 +9,9 @@ function loadApp() {
   let capturedBlob = null;
   const makeElement = () => ({ innerHTML: '', textContent: '', value: '', setAttribute() {}, addEventListener() {}, scrollIntoView() {}, focus() {}, click() {}, querySelector() { return makeElement(); } });
   const element = s => { if (!elements.has(s)) elements.set(s, makeElement()); return elements.get(s); };
-  const document = { querySelector: s => s === '.day-photo-grid' ? null : element(s), querySelectorAll: () => [], createElement: makeElement };
+  const document = { documentElement: { dataset: { mode: 'demo' } }, querySelector: s => s === '.day-photo-grid' ? null : element(s), querySelectorAll: () => [], createElement: makeElement };
   const window = { addEventListener: (name, f) => events.set(name, f) };
-  const context = vm.createContext({ document, window, localStorage: { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) }, matchMedia: () => ({ matches:true }), confirm: () => true, alert() {}, Blob, URL: { createObjectURL(blob) { capturedBlob=blob; return 'blob:demo'; }, revokeObjectURL() {} }, setTimeout() {} });
+  const context = vm.createContext({ document, window, sessionStorage: { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) }, matchMedia: () => ({ matches:true }), confirm: () => true, alert() {}, Blob, URL: { createObjectURL(blob) { capturedBlob=blob; return 'blob:demo'; }, revokeObjectURL() {} }, setTimeout() {} });
   for(const name of ['media-data.js','media.js','app.js']) vm.runInContext(readFileSync(join(root,name),'utf8'), context, { filename:name });
   const run = script => vm.runInContext(script,context);
   return { run, element, storage, getBlob:()=>capturedBlob };
@@ -33,12 +33,12 @@ test('forecast and booking status persist locally',()=> {
   assert.equal(run('state.p[0]'),310);
   run("setBookingStatus(0,'Payé');setFx({value:'10'})");
   assert.equal(run('cabPrice()'),145);
-  const saved=JSON.parse(storage.get('nordlys-demo-v1')); assert.equal(saved.bookings[0],'Payé');assert.equal(saved.fx,10);
+  const saved=JSON.parse(storage.get('nordlys-demo-session-v2')); assert.equal(saved.bookings[0],'Payé');assert.equal(saved.fx,10);
 });
 test('choosing a date produces dynamic calendar export and persists date',async()=> {
   const {run,element,storage,getBlob}=loadApp();run("t=5;setDeparture('2030-06-10')");
   assert.equal(run('state.departure'),'2030-06-10');assert.match(element('.meta').innerHTML,/10 juin/);
-  assert.equal(JSON.parse(storage.get('nordlys-demo-v1')).departure,'2030-06-10');
+  assert.equal(JSON.parse(storage.get('nordlys-demo-session-v2')).departure,'2030-06-10');
   run('downloadCalendar()');const ics=await getBlob().text();assert.match(ics,/DTSTART;VALUE=DATE:20300603/);assert.match(ics,/BEGIN:VCALENDAR/);assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,5);
   run("setDeparture('2030-02-31')");assert.equal(run('state.departure'),'');
 });
@@ -63,7 +63,7 @@ test('budget groups partition all expenses; an editable target persists and driv
   assert.equal(run('budgetDifference(sum())'),342);
   assert.match(element('#budget-breakdown').innerHTML,/728 €/);
   run("setTarget({value:'0'});setTarget({value:'NaN'})");
-  assert.equal(JSON.parse(storage.get('nordlys-demo-v1')).target,1800);
+  assert.equal(JSON.parse(storage.get('nordlys-demo-session-v2')).target,1800);
 });
 test('readiness and dates remain local and update cockpit while weather action keeps context',()=> {
   const {run,element}=loadApp();

@@ -142,3 +142,21 @@ test('date shortcut and weather alternatives keep the selected day', async ({pag
   await expect(page.getByRole('heading',{name:'Le Nærøyfjord en bateau'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
 });
+
+test('public demo is clearly marked and new tabs start with fictional defaults', async ({page,context}) => {
+  await expect(page.getByText('Démonstration publique · sans compte',{exact:true})).toBeVisible();
+  await tab(page,'Budget').click();
+  const target=page.getByLabel('Objectif par voyageur');
+  await target.fill('1800');
+  await target.press('Tab');
+  await page.reload();
+  await tab(page,'Budget').click();
+  await expect(target).toHaveValue('1800');
+  const second=await context.newPage();
+  await second.goto('./');
+  await tab(second,'Budget').click();
+  await expect(second.getByLabel('Objectif par voyageur')).toHaveValue('1500');
+  await expect(second.getByRole('link',{name:'Se déconnecter'})).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('nordlys-owner-v1'))).toBeNull();
+  await second.close();
+});
