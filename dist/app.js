@@ -157,4 +157,42 @@ const exploreDays=[
 ];
 function exploreView(){let i=state.explore,e=exploreDays[i];return '<p>Adapte tes journées selon la météo, sans modifier la boucle ni le budget de base. Les alternatives payantes sont facultatives et restent à chiffrer.</p>'+daySelector(i,'explore')+'<button class="outline day-back" onclick="itineraryDay('+i+')">'+ic('left')+'Revenir au programme du J'+(i+1)+'</button><div class="explore-feature">'+mediaImage(dayCovers[i])+'<div><span class="tag">Jour '+(i+1)+' · '+date(i)+'</span><h3>'+days[i][1]+'</h3><p>'+e.food+'</p>'+links(e.maps)+'</div></div><div class="grid"><article><span class="tag">Temps favorable</span><h3>Dehors</h3><p>'+e.sun+'</p></article><article><span class="tag rain-tag">Pluie / vent</span><h3>Plan B</h3><p>'+e.rain+'</p></article></div>'+dayMedia(i)+'<div class="notice"><b>Préparer le hors-connexion</b><p>Avant le départ, télécharge les billets des opérateurs et garde une copie PDF du carnet (Imprimer). La version imprimée exclut les notes privées par défaut. Emporte une veste imperméable, des couches chaudes, une batterie et une carte hors ligne. Ne pars pas en montagne avec une météo dangereuse.</p>'+links('Météo|Sécurité en montagne|Entur')+'<p><b>Urgences en Norvège :</b> 110 incendie · 112 police · 113 ambulance.</p></div>'}
 
-render()
+// Editorial journey. Keep the existing planning state, day selection and media viewer.
+const storyChapters=[
+ {place:'Oslo',days:[0,1],range:'Jours 01–02',title:'La lumière du Nord.',copy:'La capitale s’ouvre sur l’eau. Depuis l’Opéra, on longe Bjørvika avant de prendre un bateau vers les îles du fjord. Une première parenthèse, entre architecture et mer.',image:'opera',detail:'aker',image2:'bjorvika',color:'light'},
+ {place:'Flåm',days:[2,3],range:'Jours 03–04',title:'Suivre la montagne.',copy:'Par Myrdal, le train descend à travers les vallées et les cascades jusqu’aux rives de l’Aurlandsfjord. À Flåm, le temps ralentit : les fermes rouges et les chemins au bord de l’eau invitent à rester.',image:'flam-train',detail:'flam-village',image2:'valley',color:'light'},
+ {place:'Nærøyfjord',days:[4],range:'Jour 05',title:'Au cœur du silence.',copy:'Le bateau remonte le fjord entre des parois immenses. Sur l’eau, la vallée se resserre jusqu’à Gudvangen. Puis le car et le train prolongent le voyage vers Bergen.',image:'gudvangen',detail:'fjord2',image2:null,color:'dark'},
+ {place:'Bergen',days:[5],range:'Jour 06',title:'Une ville en couleurs.',copy:'Les façades de Bryggen se reflètent dans le port. Flâner dans les passages en bois, savourer une brioche à la cannelle, puis monter vers Fløyen pour voir la ville s’étendre jusqu’à la mer.',image:'bryggen2',detail:'floyen-now',image2:null,color:'light',film:true},
+ {place:'Retour à Oslo',days:[6,7],range:'Jours 07–08',title:'Le dernier horizon.',copy:'Une dernière traversée de la montagne, autour de Finse et du Hardangervidda. Le train rejoint Oslo : la boucle se referme avec un autre regard sur le paysage.',image:'finse',detail:'bjorvika',image2:null,color:'light'}
+];
+function scrollStory(id){
+ const target=document.getElementById(id);
+ if(!target)return;
+ if(id==='top'){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function storyPhoto(id,cls){return mediaImage(id,cls)}
+function renderStory(){
+ const index=document.querySelector('#story-index'),chapters=document.querySelector('#story-chapters');
+ if(!index||!chapters)return;
+ index.innerHTML=storyChapters.map((c,i)=>'<button class="story-index-link" onclick="scrollStory(\'chapter-'+(i+1)+'\')"><span>0'+(i+1)+'</span>'+c.place+'<span aria-hidden="true">↓</span></button>').join('');
+ chapters.innerHTML=storyChapters.map((c,i)=>{
+  const dayButtons=c.days.map(n=>'<button class="story-day-link" onclick="itineraryDay('+n+')">Jour '+(n+1)+' · '+htmlEscape(dayLabels[n])+' <span aria-hidden="true">↗</span></button>').join('');
+  return '<section class="story-chapter '+c.color+'" id="chapter-'+(i+1)+'" aria-labelledby="chapter-title-'+(i+1)+'"><div class="chapter-copy story-reveal"><div class="chapter-kicker"><span class="chapter-number">0'+(i+1)+'</span><span>'+c.range+'<br>'+c.place+'</span></div><h2 id="chapter-title-'+(i+1)+'">'+c.title+'</h2><p>'+c.copy+'</p><div class="chapter-actions">'+dayButtons+(c.film?'<button class="story-day-link" onclick="openMedia(\'bergen-video\')">Voir le film de Bergen <span aria-hidden="true">▶</span></button>':'')+'</div></div>'+storyPhoto(c.image,'chapter-hero story-reveal')+'<div class="chapter-extras '+(c.image2?'pair':'single')+'">'+storyPhoto(c.detail,'chapter-photo story-reveal')+(c.image2?storyPhoto(c.image2,'chapter-photo story-reveal'):'')+'</div></section>';
+ }).join('');
+}
+function setupStoryMotion(){
+ const bar=document.querySelector('#story-progress-bar'),story=document.querySelector('#story');
+ if(!bar||!story||typeof story.getBoundingClientRect!=="function")return;
+ let ticking=false;
+ const header=document.querySelector('.story-header');
+ if(header&&'ResizeObserver' in window){new ResizeObserver(()=>{document.body.style.setProperty('--header-h',header.offsetHeight+'px')}).observe(header)}
+ const update=()=>{const rect=story.getBoundingClientRect();const total=story.offsetHeight;const progress=Math.min(1,Math.max(0,(-rect.top+90)/Math.max(1,total-innerHeight*.45)));bar.style.width=(100*progress)+'%';ticking=false};
+ window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});window.addEventListener('resize',update);update();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('story-arrived');observer.unobserve(entry.target)}},{rootMargin:'0px 0px -8% 0px',threshold:.04});
+ document.querySelectorAll('.story-reveal').forEach(el=>observer.observe(el));
+}
+renderStory();
+render();
+setupStoryMotion();
