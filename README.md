@@ -103,3 +103,13 @@ Les paramètres sont définis uniquement dans les variables d’environnement Pr
 Sans configuration complète, aucune page privée et aucune connexion ne sont disponibles. La session chiffrée Auth.js est limitée à huit heures, avec cookie Secure, HttpOnly et SameSite=Lax ; la connexion utilise state et PKCE, et la déconnexion protégée par CSRF. Aucun jeton GitHub ni donnée privée réelle n’est stocké dans le dépôt. La version propriétaire comporte des valeurs illustratives initiales à personnaliser, et ses modifications restent sur son domaine dans le navigateur, sans synchronisation.
 
 Les fichiers statiques publiés sur GitHub Pages restent ceux du dossier `dist/`. Le projet Vercel doit utiliser `vercel.json` à la racine : son répertoire statique `owner-public/` ne contient aucune page du carnet.
+
+## Équipe de développement Codex
+
+Le dépôt inclut sept rôles spécialisés et leurs skills (architecture, UX, frontend, backend, QA, revue et DevOps), prêts à être utilisés dans la CLI Codex. Le coordinateur choisit les rôles pertinents, organise les modifications sans conflit et vérifie les tests et la revue avant publication.
+
+Voir [le guide de l'équipe multi-agents](docs/agent-team.md) et [AGENTS.md](AGENTS.md) pour le démarrage, les prompts et les outils MCP optionnels Penpot, OpenPencil et Playwright. Les serveurs supplémentaires sont désactivés tant qu'ils ne sont pas explicitement activés.
+
+```bash
+python3 scripts/validate-agent-team.py
+```

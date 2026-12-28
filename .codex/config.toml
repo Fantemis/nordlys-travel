@@ -1,0 +1,30 @@
+# Configuration de projet : charger uniquement après avoir fait confiance au dépôt.
+# Les modèles héritent du parent : choisissez Astra/Sol selon tâche et quota.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 4
+
+# Référence publique, sans authentification ni clé.
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+enabled = true
+required = false
+
+# Les trois serveurs suivants sont optionnels et désactivés au départ.
+# Activez seulement ceux que vous avez configurés et autorisés.
+[mcp_servers.penpot]
+url = "https://design.penpot.app/mcp/stream"
+enabled = false
+required = false
+
+[mcp_servers.openpencil]
+command = "npx"
+args = ["--yes", "@open-pencil/mcp@0.19.0"]
+enabled = false
+required = false
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["--yes", "@playwright/mcp@0.0.88", "--headless", "--isolated", "--browser", "chromium", "--allowed-origins", "http://127.0.0.1:4173"]
+enabled = false
+required = false
