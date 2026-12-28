@@ -160,3 +160,27 @@ test('public demo is clearly marked and new tabs start with fictional defaults',
   expect(await page.evaluate(()=>localStorage.getItem('nordlys-owner-v1'))).toBeNull();
   await second.close();
 });
+
+test('immersive scroll chapters, authentic media and direct itinerary shortcuts', async ({page}) => {
+  await page.getByRole('button',{name:'Découvrir le voyage'}).click();
+  await expect(page.getByRole('heading',{name:'Quitter le quotidien. Retrouver l’essentiel.'})).toBeVisible();
+  const chapters=page.locator('.story-chapter');
+  await expect(chapters).toHaveCount(5);
+  await expect(page.locator('.chapter-hero img')).toHaveCount(5);
+  const imagery=await page.locator('.chapter-hero img').evaluateAll(imgs=>imgs.map(img=>({width:img.getBoundingClientRect().width,height:img.getBoundingClientRect().height,src:img.getAttribute('src')})));
+  const width=await page.evaluate(()=>window.innerWidth);
+  expect(imagery.every(i=>i.width>=width*.8&&i.height>=300&&/^photos\/.+\.webp$/.test(i.src))).toBe(true);
+  await page.locator('.story-index-link').filter({hasText:'Nærøyfjord'}).click();
+  const fjord=page.locator('#chapter-3');
+  await expect(fjord).toBeInViewport({ratio:.04});
+  await fjord.getByRole('button',{name:'Agrandir : Gudvangen depuis le fjord'}).click();
+  const dialog=page.getByRole('dialog',{name:'Visionneuse Nordlys'});
+  await expect(dialog).toContainText('Source');
+  await dialog.getByRole('button',{name:'Fermer la visionneuse'}).click();
+  await fjord.getByRole('button',{name:/Jour 5 · Au cœur des fjords/}).click();
+  await expect(page.getByRole('heading',{name:'Le Nærøyfjord en bateau'})).toBeVisible();
+  await expect(page.locator('.day-photo').filter({hasText:'Au cœur des fjords'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Le voyage',exact:true}).click();
+  await expect(page.locator('#story')).toBeInViewport({ratio:.01});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+});
