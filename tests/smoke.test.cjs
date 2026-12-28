@@ -77,3 +77,10 @@ test('readiness and dates remain local and update cockpit while weather action k
   assert.match(element('#view').innerHTML,/Revenir au programme du J5/);
   run('itineraryDay(4)');assert.equal(run('t'),0);assert.equal(run('d'),4);
 });
+test('the five editorial chapters cover each itinerary day and only credited media',()=>{
+  const {run,element}=loadApp();
+  assert.deepEqual(JSON.parse(run('JSON.stringify(storyChapters.flatMap(c=>c.days))')),[0,1,2,3,4,5,6,7]);
+  assert.equal(run('storyChapters.every(c=>[c.image,c.detail,c.image2].filter(Boolean).every(id=>mediaById[id]?.kind==="photo"&&mediaById[id]?.source.includes("commons.wikimedia.org")))'),true);
+  assert.match(element('#story-chapters').innerHTML,/chapter-5/);
+  assert.match(element('#story-chapters').innerHTML,/Jour 8/);
+});
