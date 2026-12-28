@@ -10,6 +10,8 @@ La démo est interactive, sans compte, avec des données fictives et des modific
 
 ## Fonctionnalités
 
+- Voyage éditorial en cinq chapitres à dérouler, avec photographies authentiques grand format, crédits, progression de lecture, vidéo et raccourcis vers les huit journées.
+- Carnet de préparation séparé du récit, accessible à tout moment par le bouton « Le carnet ».
 - Tableau de bord du départ : dates, budget et avancement des réservations et préparatifs, avec accès directs.
 - Programme jour par jour, étapes, variantes et parcours visuel ; lien entre chaque journée et son plan météo.
 - Liens vers les informations officielles des transports et hébergements.
