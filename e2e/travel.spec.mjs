@@ -184,3 +184,20 @@ test('immersive scroll chapters, authentic media and direct itinerary shortcuts'
   await expect(page.locator('#story')).toBeInViewport({ratio:.01});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
 });
+
+test('la simulation de change refuse un ancien devis quand le taux est effacé ou invalide', async ({page}) => {
+  await tab(page,'Réservations').click();
+  const rate=page.getByRole('spinbutton',{name:'Taux NOK par euro'});
+  const apply=page.getByRole('button',{name:'Simuler ce prix dans le budget'});
+  for(const value of ['', '0', '0.001']) {
+    await rate.fill(value);
+    await expect(apply).toBeDisabled();
+    await expect(rate).toHaveAttribute('aria-invalid','true');
+    await expect(page.locator('#fx-out')).toContainText('Saisissez un taux valide');
+  }
+  await rate.fill('10');
+  await expect(apply).toBeEnabled();
+  await expect(page.locator('#fx-out')).toContainText('145 €');
+  await apply.click();
+  await expect(page.getByRole('spinbutton',{name:'Budget Flåm · 2 nuits',exact:true})).toHaveValue('145');
+});
