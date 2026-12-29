@@ -4,8 +4,9 @@ const { readFileSync, existsSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
 const root = join(__dirname, '../dist');
-function loadApp() {
+function loadApp(initialState) {
   const elements = new Map(), storage = new Map(), events = new Map();
+  if (initialState !== undefined) storage.set('nordlys-demo-session-v2', JSON.stringify(initialState));
   let capturedBlob = null;
   const makeElement = () => ({ innerHTML: '', textContent: '', value: '', setAttribute() {}, addEventListener() {}, scrollIntoView() {}, focus() {}, click() {}, querySelector() { return makeElement(); } });
   const element = s => { if (!elements.has(s)) elements.set(s, makeElement()); return elements.get(s); };
@@ -83,4 +84,38 @@ test('the five editorial chapters cover each itinerary day and only credited med
   assert.equal(run('storyChapters.every(c=>[c.image,c.detail,c.image2].filter(Boolean).every(id=>mediaById[id]?.kind==="photo"&&mediaById[id]?.source.includes("commons.wikimedia.org")))'),true);
   assert.match(element('#story-chapters').innerHTML,/chapter-5/);
   assert.match(element('#story-chapters').innerHTML,/Jour 8/);
+});
+
+
+test('only an explicit boolean opts into printing private notes', () => {
+  const {run, element} = loadApp({notes:'Brouillon fictif', printNotes:'false', done:['false', true]});
+  run('window.onbeforeprint()');
+  assert.match(element('#paper').innerHTML, /Notes privées non incluses/);
+  assert.equal(run('taskCount()'), 1);
+  assert.equal(run('state.done[0]'), false);
+});
+
+test('a stale array snapshot recovers to a record that can be saved again', () => {
+  const {run, storage} = loadApp([]);
+  run("t=5;setDeparture('2030-07-12')");
+  const snapshot = JSON.parse(storage.get('nordlys-demo-session-v2'));
+  assert.equal(snapshot.departure, '2030-07-12');
+  assert.equal(snapshot.target, 1500);
+});
+
+test('changing or clearing the exchange rate cannot reuse a stale actionable quote', () => {
+  const {run, element} = loadApp();
+  const rate = element('#fx-rate'), apply = element('#apply-cabin-quote');
+  for (const invalid of ['', '0', '-1', '0.001']) {
+    rate.value = invalid;
+    run("setFx($('#fx-rate'))");
+    assert.equal(apply.disabled, true);
+    assert.match(element('#fx-out').textContent, /taux valide/);
+    assert.equal(run('state.fx'), 11.2);
+  }
+  rate.value = '10';
+  run("setFx($('#fx-rate'))");
+  assert.equal(apply.disabled, false);
+  assert.equal(run('cabPrice()'), 145);
+  assert.match(element('#fx-out').innerHTML, /145 €/);
 });
